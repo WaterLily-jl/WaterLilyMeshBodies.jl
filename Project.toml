@@ -1,7 +1,7 @@
 name = "WaterLilyMeshBodies"
 uuid = "634e6054-d510-4276-b3a3-6481ab5b18dc"
-version = "0.2.0"
 authors = ["Gabriel Weymouth <gabriel.weymouth@gmail.com>"]
+version = "0.2.0"
 
 [deps]
 Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
@@ -17,12 +17,11 @@ WaterLily = "ed894a53-35f9-47f1-b17f-85db9237eebd"
 WaterLilyNarrowBand = "c192da82-d685-4e30-8b0b-b18c69bedd0a"
 WriteVTK = "64499a7a-5c06-52f2-abe2-ccb03c286192"
 
+[sources]
+ImplicitBVH = {url = "https://github.com/StellaOrg/ImplicitBVH.jl", rev = "main"}
+
 [weakdeps]
 Ferrite = "c061ca5d-56c9-439f-9c0e-210fe06d3992"
-
-[sources]
-ImplicitBVH = {rev = "main", url = "https://github.com/StellaOrg/ImplicitBVH.jl"}
-WaterLily = {path = "/home/b-fg/Workspace/tudelft1/WaterLily_PRs/WaterLily.jl-remove_dt"}
 
 [extensions]
 FerriteExt = "Ferrite"
