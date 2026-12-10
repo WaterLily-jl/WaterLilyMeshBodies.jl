@@ -17,7 +17,7 @@ sf = SurfaceForces(sim.body)
 # flow output functions for VTK
 vtk_velocity(a::AbstractSimulation) = a.flow.u |> Array;
 vtk_pressure(a::AbstractSimulation) = a.flow.p |> Array;
-vtk_body(a::AbstractSimulation) = (measure_sdf!(a.flow.σ, a.body, WaterLily.time(a.flow)); a.flow.σ |> Array;)
+vtk_body(a::AbstractSimulation) = (measure_sdf!(a.flow.σ, a.body, WaterLily.time(a)); a.flow.σ |> Array;)
 custom_attrib = Dict("u"=>vtk_velocity, "p"=>vtk_pressure, "d"=>vtk_body)
 wr = vtkWriter("surface_force"; attrib=custom_attrib)
 

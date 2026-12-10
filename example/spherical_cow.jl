@@ -14,9 +14,9 @@ function spherical_cow(;L=64, Re=1e6, U=1, T=Float32, mem=Array)
     body = MeshBody(mesh_path; map, scale, mem)
     return BiotSimulation((3L÷2, 2L, 3L÷2), (0,U,0), L; body, T, ν=U*L/Re, mem)
 end
-function WaterLily.measure!(sim::WaterLily.AbstractSimulation, t = sum(sim.flow.Δt))
+function WaterLily.measure!(sim::WaterLily.AbstractSimulation, t = WaterLily.time(sim)+sim.clock.Δt)
     # Measure state
-    dt = sim.flow.Δt[end]; T = typeof(dt)
+    dt = sim.clock.Δt; T = typeof(dt)
     θ,ω = sim.body.map.θ,sim.body.map.ω
     M = WaterLily.pressure_moment(sim.body.map.x₀ + sim.body.map.xₚ, sim)
 
