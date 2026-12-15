@@ -29,7 +29,7 @@ end
 """
     interpolate!(body::MeshBody{T}, a::MotionInterpolation, t)
 
-Updates the body position and velocity using the MotionInterpolation at time `t=sum(sim.flow.Δt[1:end-1])`.
+Updates the body position and velocity using the MotionInterpolation at time `t=WaterLily.time(sim)`.
 
 This function relies internally on `update!`, which requires assignment to the body to take full effects.
 ```julia

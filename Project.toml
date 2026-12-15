@@ -1,7 +1,7 @@
 name = "WaterLilyMeshBodies"
 uuid = "634e6054-d510-4276-b3a3-6481ab5b18dc"
 authors = ["Gabriel Weymouth <gabriel.weymouth@gmail.com>"]
-version = "0.2.0"
+version = "0.3.0"
 
 [deps]
 Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
@@ -37,7 +37,7 @@ LinearAlgebra = "1.10"
 MeshIO = "0.5.3"
 Printf = "1.10.0"
 StaticArrays = "^1.1.0"
-WaterLily = "1.6.1"
+WaterLily = "1.13"
 WaterLilyNarrowBand = "0.1"
 WriteVTK = "1.21.2"
 julia = "1.11"
