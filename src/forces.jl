@@ -41,10 +41,16 @@ function surface_pressure!(a::SurfaceForces,sim::AbstractSimulation;body=sim.bod
     @WaterLily.loop a.pressure[I,:] .= get_p(body.mesh[I],sim.flow.p,h,δ,boundary) over I in CartesianIndices(1:size(a.pressure,1))
 end
 
-function WaterLily.viscous_force(a::SurfaceForces,sim::AbstractSimulation;kwargs...)
+"""
+    viscous_force(a::SurfaceForces,sim;kwargs...)
+
+Fill `a.viscous` with the shear force on each triangle (`surface_shear!`) and return their sum.
+"""
+function viscous_force(a::SurfaceForces,sim::AbstractSimulation;kwargs...)
     Tp = eltype(a.viscous); To = promote_type(Float64,Tp)
     surface_shear!(a,sim;kwargs...); sum(To,a.viscous,dims=1)[:] |> Array
 end
+export viscous_force
 function surface_shear!(a::SurfaceForces,sim::AbstractSimulation;body=sim.body,δ=sample_offset(body),boundary=Val{body.boundary}())
     h = surface_offset(body)
     @WaterLily.loop a.viscous[I,:] .= get_v(body.mesh[I],body.velocity[I],sim.flow.u,sim.flow.ν,h,δ,boundary) over I in CartesianIndices(1:size(a.viscous,1))

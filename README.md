@@ -92,7 +92,7 @@ which stores the pressure and viscous forces on each triangular element. There a
 ```julia
 sf_p = WaterLily.pressure_force(sf, sim)
 ```
-which populates the `sf.pressure` arrays with the corresponding forces on each triangular element and return the total pressure force. If only the the per-element forces are needed, they can be computed directly from `WaterLilyMeshBodies.surface_pressure!(sf, sim)`. Similar functions exist for the viscous forces.
+which populates the `sf.pressure` arrays with the corresponding forces on each triangular element and return the total pressure force. If only the the per-element forces are needed, they can be computed directly from `WaterLilyMeshBodies.surface_pressure!(sf, sim)`. The viscous forces are computed in the same way with `viscous_force(sf, sim)`, a function of this package, and `WaterLilyMeshBodies.surface_shear!(sf, sim)`.
 
 ### Method
 
