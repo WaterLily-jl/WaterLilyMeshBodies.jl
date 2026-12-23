@@ -37,8 +37,8 @@ data = []
     # compute forces
     f_p  = 2WaterLily.pressure_force(sim)/sim.L^2    # classic WaterLily
     f_s  = 2WaterLily.total_force(sim)/sim.L^2 - f_p
-    sf_s = 2WaterLily.viscous_force(sf, sim)/sim.L^2 # using the SurfaceForces struct
-    sf_p = 2WaterLily.pressure_force(sf, sim)/sim.L^2
+    sf_s = 2WaterLilyMeshBodies.viscous_force(sf, sim)/sim.L^2 # using the SurfaceForces struct
+    sf_p = 2WaterLilyMeshBodies.pressure_force(sf, sim)/sim.L^2
     push!(data, (tᵢ, f_p[1], f_s[1], sf_p[1], sf_s[1]))
     # save
     save!(wr, sim); save!(wr_msh, sim.body, sim_time(sim));
