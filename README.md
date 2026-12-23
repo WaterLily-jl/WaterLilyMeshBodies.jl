@@ -82,17 +82,23 @@ where the `motion_data` 2D Array with dimensions `[N_snapshots × N_elements]`, 
 
 #### Surface forces
 
-To compute the surface forces acting on a `MeshBody`, you can create a `SurfaceForces` object by passing the body to its constructor. This object will then track and accumulate the forces on the surface elements during the simulation.
+To compute the surface forces acting on a `MeshBody`, you can create a `SurfaceForces` object by passing the body to its constructor. This object will then track and accumulate the forces on each surface element during the simulation.
 ```julia
 sim = Simulation(...)
 # construct the surface forces object
 sf = SurfaceForces(sim.body)
 ```
-which stores the pressure and viscous forces on each triangular element. There are automatically updated when computing
+The surface forces are automatically updated when computing the total forces, for example for the pressure
 ```julia
-sf_p = WaterLily.pressure_force(sf, sim)
+sf_p = WaterLilyMeshBodies.pressure_force(sf, sim)
 ```
-which populates the `sf.pressure` arrays with the corresponding forces on each triangular element and return the total pressure force. If only the the per-element forces are needed, they can be computed directly from `WaterLilyMeshBodies.surface_pressure!(sf, sim)`. The viscous forces are computed in the same way with `viscous_force(sf, sim)`, a function of this package, and `WaterLilyMeshBodies.surface_shear!(sf, sim)`.
+which populates the `sf.pressure` arrays with the corresponding forces on each triangular element and return the total pressure force. If only the the per-element forces are needed, they can be computed directly from `WaterLilyMeshBodies.surface_pressure!(sf, sim)`. The viscous forces are computed in the same way with `WaterLilyMeshBodies.viscous_force(sf, sim)` or `WaterLilyMeshBodies.surface_shear!(sf, sim)`.
+
+If you want to compute the total force acting on the `MeshBody` without storing the per-element forces, you can still call the `pressure_force` and `total_force` functions from `WaterLily` directly.
+```julia
+f_p = WaterLily.pressure_force(sim)
+f_s = WaterLily.total_force(sim) - f_p
+```
 
 ### Method
 

@@ -569,7 +569,7 @@ end
         place(body) = update!(body, f([t .+ SA{T}[L,L,L] for t in Array(body.mesh)]), 0)
         force(body,δ) = (sim = Simulation((2L,2L,2L),(1,0,0),L;body,mem=f);
                          apply!(x->x[1], sim.flow.p);
-                         WaterLily.pressure_force(SurfaceForces(sim.body), sim; δ))
+                         WaterLilyMeshBodies.pressure_force(SurfaceForces(sim.body), sim; δ))
 
         # sphere of radius R, the mesh is not exactly a true sphere volume
         R = 0.9L
@@ -601,14 +601,14 @@ end
     # uniform pressure, no resultant on a closed body, ∮n dA = 0
     apply!(x->3f0, sim.flow.p)
     for δ in δs
-        @test all(abs.(WaterLily.pressure_force(sf, sim; δ)) .< 1e-3)
+        @test all(abs.(WaterLilyMeshBodies.pressure_force(sf, sim; δ)) .< 1e-3)
     end
 
     # volume from linear pressure ∮(a⋅x + δ a⋅n) n dA = (V + 2δL²)a
     for d in 1:3
         apply!(x->x[d], sim.flow.p)
         for δ in δs
-            @test WaterLily.pressure_force(sf, sim; δ) ≈ (L^3+2δ*L^2)*[i==d for i in 1:3] rtol=1e-4
+            @test WaterLilyMeshBodies.pressure_force(sf, sim; δ) ≈ (L^3+2δ*L^2)*[i==d for i in 1:3] rtol=1e-4
         end
     end
 
@@ -620,34 +620,34 @@ end
     apply!((i,x)-> i==1 ? γ*(x[3]-z₀) : 0f0, shear.flow.u)
     sfs = SurfaceForces(shear.body)
     for δ in δs # the one-sided stencil is exact for a linear profile, at any δ
-        @test viscous_force(sfs, shear; δ) ≈ [-ν*γ*A,0,0] rtol=1e-3
+        @test WaterLilyMeshBodies.viscous_force(sfs, shear; δ) ≈ [-ν*γ*A,0,0] rtol=1e-3
     end
 
     # thin shell in a uniform shear: the viscous force is zero, since the flow is continuous across the shell
     plate_shell = make_sim(MeshBody(plate; boundary=false, half_thk=1f0))
     apply!((i,x)-> i==1 ? γ*(x[3]-z₀) : 0f0, plate_shell.flow.u)
-    @test all(abs.(viscous_force(SurfaceForces(plate_shell.body), plate_shell; δ=1f0)) .< 1e-4)
+    @test all(abs.(WaterLilyMeshBodies.viscous_force(SurfaceForces(plate_shell.body), plate_shell; δ=1f0)) .< 1e-4)
 
     # the shear scales with the viscosity, and vanishes with it
     for factor in (2f0, 0f0)
         scaled = Simulation((N,N,N),(0,0,0),16; body=MeshBody(plate; boundary=true), ν=factor*ν, T=Float32)
         apply!((i,x)-> i==1 ? γ*(x[3]-z₀) : 0f0, scaled.flow.u)
-        @test viscous_force(SurfaceForces(scaled.body), scaled; δ=1f0) ≈
+        @test WaterLilyMeshBodies.viscous_force(SurfaceForces(scaled.body), scaled; δ=1f0) ≈
               [-factor*ν*γ*A,0,0] rtol=1e-3 atol=1e-8
     end
 
     # the default samples sdf = 1 off the surface, for a closed body and a shell alike
     apply!(x->x[3], sim.flow.p)
-    @test WaterLily.pressure_force(sf, sim) ≈ (L^3+2L^2)*[0,0,1] rtol=1e-4
+    @test WaterLilyMeshBodies.pressure_force(sf, sim) ≈ (L^3+2L^2)*[0,0,1] rtol=1e-4
     h = 2f0 # a shell's surface is `h` off its mid-surface mesh, so p = z jumps by 2(h+δ) across it
     shell = make_sim(MeshBody(plate; boundary=false, half_thk=h)); sfh = SurfaceForces(shell.body)
     apply!(x->x[3], shell.flow.p)
-    @test WaterLily.pressure_force(sfh, shell) ≈ [0,0,2(h+1)*A] rtol=1e-4
-    @test WaterLily.pressure_force(sfh, shell; δ=2f0) ≈ [0,0,2(h+2)*A] rtol=1e-4
+    @test WaterLilyMeshBodies.pressure_force(sfh, shell) ≈ [0,0,2(h+1)*A] rtol=1e-4
+    @test WaterLilyMeshBodies.pressure_force(sfh, shell; δ=2f0) ≈ [0,0,2(h+2)*A] rtol=1e-4
     # zero flow inside the shell and a linear shear outside it on each side: the stencil must
     # read the flow outside, where each side carries νγA (a stencil reading inside gives 0)
     apply!((i,x)-> i==1 ? γ*max(abs(x[3]-z₀)-h,0f0) : 0f0, shell.flow.u)
-    @test viscous_force(sfh, shell) ≈ [-2ν*γ*A,0,0] rtol=1e-3
+    @test WaterLilyMeshBodies.viscous_force(sfh, shell) ≈ [-2ν*γ*A,0,0] rtol=1e-3
 
     # the default stencil never reads the cells blocked on every face (sdf < -1), whose pressure
     # is unconstrained and drifts: poisoning them leaves the load unchanged. The poison is on the
@@ -656,5 +656,5 @@ end
     poison = similar(shell.flow.p); apply!(x->x[3] > z₀ ? 1f6 : 0f0, poison)
     apply!(x->x[3], shell.flow.p)
     shell.flow.p .= ifelse.(σ .< -1, poison, shell.flow.p)
-    @test WaterLily.pressure_force(sfh, shell) ≈ [0,0,2(h+1)*A] rtol=1e-4
+    @test WaterLilyMeshBodies.pressure_force(sfh, shell) ≈ [0,0,2(h+1)*A] rtol=1e-4
 end

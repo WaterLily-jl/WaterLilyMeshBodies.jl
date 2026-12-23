@@ -23,7 +23,7 @@ struct SurfaceForces{T,A}
 end
 export SurfaceForces
 
-function WaterLily.pressure_force(a::SurfaceForces,sim::AbstractSimulation;kwargs...)
+function pressure_force(a::SurfaceForces,sim::AbstractSimulation;kwargs...)
     Tp = eltype(a.pressure); To = promote_type(Float64,Tp)
     surface_pressure!(a,sim;kwargs...); sum(To,a.pressure,dims=1)[:] |> Array
 end
