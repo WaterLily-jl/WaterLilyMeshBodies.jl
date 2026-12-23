@@ -50,7 +50,6 @@ function viscous_force(a::SurfaceForces,sim::AbstractSimulation;kwargs...)
     Tp = eltype(a.viscous); To = promote_type(Float64,Tp)
     surface_shear!(a,sim;kwargs...); sum(To,a.viscous,dims=1)[:] |> Array
 end
-export viscous_force
 function surface_shear!(a::SurfaceForces,sim::AbstractSimulation;body=sim.body,δ=sample_offset(body),boundary=Val{body.boundary}())
     h = surface_offset(body)
     @WaterLily.loop a.viscous[I,:] .= get_v(body.mesh[I],body.velocity[I],sim.flow.u,sim.flow.ν,h,δ,boundary) over I in CartesianIndices(1:size(a.viscous,1))
